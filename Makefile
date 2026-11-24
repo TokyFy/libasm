@@ -1,6 +1,6 @@
 NAME = libasm.a
 
-SRCS =	ft_strlen.s ft_write.s ft_strcmp.s ft_strcpy.s ft_strdup.s ft_calloc.s 
+SRCS =	ft_strlen.s ft_write.s ft_read.s ft_strcmp.s ft_strcpy.s ft_strdup.s ft_calloc.s 
 
 OBJS = $(SRCS:.s=.o)
 
@@ -23,8 +23,5 @@ fclean: clean
 
 test : main.cpp
 	c++ main.cpp -L. -lasm 
-
-s : asm.s
-	nasm -f elf64 asm.s && gcc asm.o
 
 re: fclean all

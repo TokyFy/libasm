@@ -10,7 +10,11 @@
 ;                                                                              ;
 ; **************************************************************************** ;
 
+section .text
+
 global ft_calloc
+extern malloc
+extern __errno_location
 
 ft_calloc:
     push    rbx

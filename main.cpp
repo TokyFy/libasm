@@ -15,8 +15,8 @@
 #include <cstdlib>
 #include <cstring>
 #include <iostream>
-#include <string>
 #include <unistd.h>
+#include <stdint.h>
 
 #define GREEN "\033[32m"
 #define RED "\033[31m"
@@ -111,6 +111,60 @@ static void test_strdup() {
   free(dup);
 }
 
+static void test_calloc()
+{
+  std::cout << "\n== ft_calloc ==" << std::endl;
+    size_t n = 10;
+    int *p = static_cast<int *>(ft_calloc(n, sizeof(int)));
+    check("ft_calloc not NULL", p != NULL);
+
+    bool zeroed = (p != NULL);
+    for (size_t i = 0; p && i < n; i++)
+        if (p[i] != 0)
+            zeroed = false;
+    check("ft_calloc zeroed memory", zeroed);
+
+    if (p)
+    {
+        for (size_t i = 0; i < n; i++)
+            p[i] = static_cast<int>(i);
+        check("ft_calloc memory writable", p[n - 1] == static_cast<int>(n - 1));
+    }
+    free(p);
+
+    char *dirty = static_cast<char *>(malloc(1024));
+    memset(dirty, 0xFF, 1024);
+    free(dirty);
+    unsigned char *q = static_cast<unsigned char *>(ft_calloc(1024, 1));
+    bool clean = (q != NULL);
+    for (size_t i = 0; q && i < 1024; i++)
+        if (q[i] != 0)
+            clean = false;
+    check("ft_calloc zeroed after dirty heap", clean);
+    free(q);
+
+    errno = 0;
+    void *o = ft_calloc(SIZE_MAX, 2);
+    check("ft_calloc overflow returns NULL", o == NULL);
+    check("ft_calloc overflow sets ENOMEM", errno == ENOMEM);
+
+    errno = 0;
+    o = ft_calloc(SIZE_MAX / 2 + 1, 2);
+    check("ft_calloc overflow (boundary)", o == NULL && errno == ENOMEM);
+
+    errno = 0;
+    void *big = ft_calloc(SIZE_MAX / 2, 2);
+    check("ft_calloc huge no-overflow returns NULL", big == NULL);
+    free(big);
+
+    void *z1 = ft_calloc(0, 5);
+    void *z2 = ft_calloc(5, 0);
+    check("ft_calloc(0, n) not NULL", z1 != NULL);
+    check("ft_calloc(n, 0) not NULL", z2 != NULL);
+    free(z1);
+    free(z2);
+}
+
 int main() {
   test_strlen();
   test_strcpy();
@@ -118,4 +172,5 @@ int main() {
   test_write();
   test_read();
   test_strdup();
+  test_calloc();
 }
